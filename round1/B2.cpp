@@ -1,59 +1,60 @@
-#include <iostream>
-#include<vector>
+#include <bits/stdc++.h>
 using namespace std;
-#define ll long long
-
-int n;
-vector<int> a, b;
-void input() {
-    a.resize(n);
-    b.resize(n);
-    for (int i = 0; i < n; i++) cin >> a[i];
-    for (int i = 0; i < n; i++) cin >> b[i];
-}
-void add(vector<int> a, vector<int> b) {
-    vector<int> c;
-    c.resize(n);
-    cout << "mang C: ";
-    for (int i = 0; i < n; i++) c[i] = a[i] + b[i], cout << c[i] << ' ';
-    cout << endl;
-}
-void sub(vector<int> a, vector<int> b) {
-    vector<int> c;
-    c.resize(n);
-    cout << "mang C: ";
-    for (int i = 0; i < n; i++) c[i] = a[i] - b[i], cout << c[i] << ' ';
-    cout << endl;
-}
 
 int main() {
-    cout << "Nhap n: ";cin >> n;
-    while (1) {
-        cout << "1: nhap mang A va B " << endl;
-        cout << "2: cong mang c = A + B " << endl;
-        cout << "3: tru mang c = A - B  " << endl;
-        cout << "4: thoat chuong trinh  " << endl;
-        cout << "Choose : ";
-        int choose;
-        cin >> choose;
-        switch (choose) {
-        case 1:
-            input();
-            break;
-        case 2:
-            add(a, b);
-            break;
-        case 3:
-            sub(a, b);
-            break;
-        case 4: {
-            cout << "nhan K hoac k de thoat? ";
-            char c;
-            cin >> c;
-            if (c == 'k' or c == 'K') exit(0);
-            else break;
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int T; 
+    if (!(cin >> T)) return 0;
+
+    const int MAXB = 29;
+    while (T--) {
+        int l, r; cin >> l >> r;
+        int n = r - l + 1;
+        vector<int> a(n);
+        iota(a.begin(), a.end(), l);
+
+        for (int k = MAXB; k >= 0; --k) {
+            int half = 1 << k;
+            int i = 0;
+            while (i < n) {
+                int pref = (l + i) >> (k + 1);
+                int j = i;
+                while (j < n && ((l + j) >> (k + 1)) == pref) ++j;
+                int len0;
+                if (((l + i) >> k) & 1) {
+                    len0 = 0;
+                } else {
+                    int offset = (l + i) & (half - 1);
+                    len0 = min(j - i, half - offset);
+                }
+                vector<int> ones; ones.reserve(j - i);
+                vector<int> zeros; zeros.reserve(j - i);
+                for (int t = i; t < j; ++t) {
+                    (((a[t] >> k) & 1) ? ones : zeros).push_back(a[t]);
+                }
+
+                int take = min((int)ones.size(), len0);
+                vector<int> seg; seg.reserve(j - i);
+                for (int u = 0; u < take; ++u) seg.push_back(ones[u]);
+                for (int u = 0; u < len0 - take; ++u) seg.push_back(zeros[u]);
+                for (int u = take; u < (int)ones.size(); ++u) seg.push_back(ones[u]);
+                for (int u = len0 - take; u < (int)zeros.size(); ++u) seg.push_back(zeros[u]);
+                for (int t = i, p = 0; t < j; ++t, ++p) a[t] = seg[p];
+
+                i = j;
+            }
         }
+
+        ll ans = 0;
+        for (int i = 0; i < n; ++i) ans += (ll)((l + i) | a[i]);
+
+        cout << ans << nl;
+        for (int i = 0; i < n; ++i) {
+            if (i) cout << ' ';
+            cout << a[i];
         }
+        cout << nl;
     }
-    return(0);
+    return 0;
 }
